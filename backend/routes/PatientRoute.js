@@ -1,6 +1,7 @@
 import express from "express";
 import { registerPatient, loginPatient, getPatientProfile } from "../controllers/authController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
+import roleMiddleware from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 
@@ -11,6 +12,6 @@ router.post("/register", registerPatient);
 router.post("/login", loginPatient);
 
 // Get patient profile (Protected)
-router.get("/profile", authMiddleware, getPatientProfile);
+router.get("/profile", authMiddleware, roleMiddleware("patient"), getPatientProfile);
 
 export default router;

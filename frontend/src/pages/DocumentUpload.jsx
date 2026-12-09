@@ -1,11 +1,8 @@
-// ============================================================
-// DocumentUpload.jsx
-// ============================================================
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-const API_URL = "/api/storage"; // ✅ FIXED — was https://CarePulse.onrender.com/api/storage
+const API_URL = "/api/storage";
 
 export default function DocumentUpload() {
   const navigate = useNavigate();
@@ -17,7 +14,7 @@ export default function DocumentUpload() {
   const [fetchError, setFetchError] = useState("");
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
     if (!token) navigate("/login");
     else fetchPrescriptions();
   }, [navigate]);
@@ -26,7 +23,7 @@ export default function DocumentUpload() {
     setFetching(true);
     setFetchError("");
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(API_URL, { headers: { Authorization: `Bearer ${token}` } });
       if (!Array.isArray(res.data) || res.data.some(doc =>
         !doc || typeof doc !== "object" || typeof doc._id !== "string" ||
@@ -50,7 +47,7 @@ export default function DocumentUpload() {
     formData.append("file", file);
     formData.append("documentName", documentName);
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       await axios.post(`${API_URL}/upload`, formData, {
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" },
       });
@@ -60,6 +57,20 @@ export default function DocumentUpload() {
       setFile(null);
     } catch { alert("Upload failed"); }
     finally { setLoading(false); }
+  };
+
+  const downloadDocument = async (doc) => {
+    try {
+      const response = await axios.get(`${API_URL}/${doc._id}/download`, {
+        headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` },
+        responseType: "blob", timeout: 30000,
+      });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(response.data);
+      link.download = doc.originalFilename || doc.documentName || "document";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    } catch { alert("Document download failed. Please retry or contact the site maintainer for a legacy document."); }
   };
 
   const inputStyle = {
@@ -90,7 +101,7 @@ export default function DocumentUpload() {
           <h1 style={{ fontSize: "clamp(1.8rem, 3vw, 2.4rem)", fontWeight: 800, color: "#0d1b2a", letterSpacing: "-0.03em", margin: 0 }}>
             Medical Records
           </h1>
-          <p style={{ color: "#64748b", marginTop: 6 }}>Keep your prescriptions, reports and other health documents together.</p>
+          <p style={{ color: "#64748b", marginTop: 6 }}>Portfolio demo: upload synthetic documents only. Files are stored with Cloudinary; downloads require your patient sign-in. Do not upload real patient information.</p>
         </div>
 
         {/* Upload Card */}
@@ -211,10 +222,9 @@ export default function DocumentUpload() {
                     </p>
                   </div>
                 </div>
-                <a
-                  href={doc.prescriptionUrl}
-                  target="_blank"
-                  rel="noreferrer"
+                <button
+                  type="button"
+                  onClick={() => downloadDocument(doc)}
                   style={{
                     padding: "7px 16px",
                     borderRadius: 9,
@@ -228,8 +238,8 @@ export default function DocumentUpload() {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  View →
-                </a>
+                  Download →
+                </button>
               </div>
             ))}
           </div>

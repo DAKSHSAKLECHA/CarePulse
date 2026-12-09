@@ -4,8 +4,10 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import AITriage from "../components/AITriage";
 
-const getDoctorImage = (name) =>
-  `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundColor=0a7e6e,0d1b2a,4f46e5&fontSize=40&fontWeight=600`;
+function DoctorAvatar({ name = "Doctor" }) {
+  const initials = name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+  return <div role="img" aria-label={name} style={{ width: "100%", height: "100%", display: "grid", placeItems: "center", background: "#0a7367", color: "white", fontWeight: 700, fontSize: 26 }}>{initials}</div>;
+}
 
 const inputStyle = {
   width: "100%",
@@ -30,10 +32,9 @@ export default function DoctorsList() {
   const [loading,       setLoading]       = useState(true);
   const [bookingDoctor, setBookingDoctor] = useState(null); // which doctor card is open
   const [triageDoctor,  setTriageDoctor]  = useState(null); // doctor going through triage
-  const [triageDone,    setTriageDone]    = useState(false); // triage completed flag
   const [form,          setForm]          = useState({ date: "", time: "", reason: "" });
   const [submitting,    setSubmitting]    = useState(false);
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
   useEffect(() => {
     axios.get("/api/appointments/doctors")
@@ -46,7 +47,6 @@ export default function DoctorsList() {
   // Shows AITriage first, then opens booking modal after triage
   const startBooking = (doctor) => {
     setTriageDoctor(doctor);  // open triage for this doctor
-    setTriageDone(false);
     setForm({ date: "", time: "", reason: "" });
   };
 
@@ -180,8 +180,7 @@ export default function DoctorsList() {
                     border: "3px solid rgba(255,255,255,0.15)",
                     boxShadow: "none", position: "relative",
                   }}>
-                    <img src={getDoctorImage(doctor.name)} alt={doctor.name}
-                      style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    <DoctorAvatar name={doctor.name} />
                   </div>
                   <div style={{
                     position: "absolute", bottom: 12, left: "50%",
@@ -334,7 +333,7 @@ export default function DoctorsList() {
               {/* Modal header */}
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: "1.5rem" }}>
                 <div style={{ width: 48, height: 48, borderRadius: 14, overflow: "hidden", border: "2px solid #e8edf2", flexShrink: 0 }}>
-                  <img src={getDoctorImage(bookingDoctor.name)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  <DoctorAvatar name={bookingDoctor.name} />
                 </div>
                 <div>
                   <h3 style={{ fontWeight: 800, color: NAVY, margin: 0, fontSize: "1.15rem" }}>Book Appointment</h3>

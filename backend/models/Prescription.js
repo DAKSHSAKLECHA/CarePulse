@@ -19,6 +19,8 @@ const PrescriptionSchema = new mongoose.Schema(
       type: String,
       required: true, // Stores original file name
     },
+    cloudinaryId: { type: String },
+    mimeType: { type: String },
     uploadedAt: {
       type: Date,
       default: Date.now, // Timestamp of upload

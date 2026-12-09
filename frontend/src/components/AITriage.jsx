@@ -1,17 +1,3 @@
-// src/components/AITriage.jsx
-// ─── AI Triage System ─────────────────────────────────────────
-// HOW TO USE: Wrap your booking button in DoctorsList.jsx
-//
-// import AITriage from "../components/AITriage";
-//
-// In your DoctorsList, replace the direct booking button with:
-//   <AITriage onTriageComplete={(result) => {
-//     if (result.shouldBook) setBookingModalOpen(true);
-//   }} />
-//
-// Or render it as a standalone pre-booking screen.
-// ─────────────────────────────────────────────────────────────
-
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { getTriageAssessment } from "../../services/aiService";
@@ -115,7 +101,7 @@ export default function AITriage({ onTriageComplete, onSkip }) {
   const [analyzing,   setAnalyzing]   = useState(false);
   const [result,      setResult]      = useState(null);
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
   const step = STEPS[currentStep];
 
@@ -134,9 +120,9 @@ export default function AITriage({ onTriageComplete, onSkip }) {
       try {
         const res = await getTriageAssessment(answers, token);
         setResult(res);
-      } catch (e) {
+      } catch {
         toast.error("AI triage failed.");
-        console.error(e);
+
       } finally {
         setAnalyzing(false);
       }

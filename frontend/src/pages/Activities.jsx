@@ -1,5 +1,3 @@
-// pages/Activities.jsx
-
 import { motion } from "framer-motion";
 
 const articles = [
@@ -156,7 +154,7 @@ export default function Activities() {
                 <div key={id} style={{ borderRadius: 14, overflow: "hidden", boxShadow: "none" }}>
                   <iframe
                     style={{ width: "100%", aspectRatio: "16/9", display: "block", border: "none" }}
-                    src={`https://www.youtube.com/embed/${id}`}
+                    src={`https://www.youtube-nocookie.com/embed/${id}`}
                     title="Yoga Video"
                     allowFullScreen
                   />
@@ -172,7 +170,7 @@ export default function Activities() {
                 <div key={id} style={{ borderRadius: 14, overflow: "hidden", boxShadow: "none" }}>
                   <iframe
                     style={{ width: "100%", aspectRatio: "16/9", display: "block", border: "none" }}
-                    src={`https://www.youtube.com/embed/${id}`}
+                    src={`https://www.youtube-nocookie.com/embed/${id}`}
                     title="Wellness Video"
                     allowFullScreen
                   />

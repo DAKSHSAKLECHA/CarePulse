@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import { Toaster } from 'react-hot-toast';
 import Navbar from "./components/Navbar";
@@ -6,19 +7,19 @@ import ProtectedRoute from "./components/ProtectedRoute";
 
 // Pages
 import Home from "./pages/Home";
-import Service from "./pages/Service";
-import Activities from "./pages/Activities";
-import Login from './pages/Login';
-import SymptomTracker from "./pages/SymptomTracker";
-import Chatbot from "./pages/Chatbot";
-import DocumentUpload from "./pages/DocumentUpload";
-import DoctorsList from "./pages/DoctorsList";
-import DoctorDashboard from "./pages/DoctorDashboard";
-import MyAppointments from "./pages/MyAppointments";
-import PatientDashboard from "./pages/PatientDashboard"; // 1. Import the new page
-import SmartPrescriptionScanner from "./pages/SmartPrescriptionScanner";
-import MedicineReminder from "./pages/MedicineReminder";
-import SymptomPredictor from "./pages/SymptomPredictor";
+const Service = lazy(() => import("./pages/Service"));
+const Activities = lazy(() => import("./pages/Activities"));
+const Login = lazy(() => import("./pages/Login"));
+const SymptomTracker = lazy(() => import("./pages/SymptomTracker"));
+const Chatbot = lazy(() => import("./pages/Chatbot"));
+const DocumentUpload = lazy(() => import("./pages/DocumentUpload"));
+const DoctorsList = lazy(() => import("./pages/DoctorsList"));
+const DoctorDashboard = lazy(() => import("./pages/DoctorDashboard"));
+const MyAppointments = lazy(() => import("./pages/MyAppointments"));
+const PatientDashboard = lazy(() => import("./pages/PatientDashboard"));
+const SmartPrescriptionScanner = lazy(() => import("./pages/SmartPrescriptionScanner"));
+const MedicineReminder = lazy(() => import("./pages/MedicineReminder"));
+const SymptomPredictor = lazy(() => import("./pages/SymptomPredictor"));
 
 function App() {
   return (
@@ -35,7 +36,7 @@ function App() {
       />
 
       <main className="flex-grow">
-        <Routes>
+        <Suspense fallback={<div role="status" style={{ padding: "7rem 1.5rem" }}>Loading page…</div>}><Routes>
           {/* Public routes */}
           <Route path="/" element={<Home />} />
           <Route path="/services" element={<Service />} />
@@ -43,7 +44,6 @@ function App() {
           <Route path="/login" element={<Login />} />
 
           {/* Patient-only routes */}
-          {/* 2. Added the Patient Dashboard Route */}
           <Route path="/dashboard" element={
             <ProtectedRoute requiredRole="patient">
               <PatientDashboard />
@@ -76,7 +76,7 @@ function App() {
             </ProtectedRoute>
           } />
           <Route path="/smart-scanner" element={
-            <SmartPrescriptionScanner />
+            <ProtectedRoute requiredRole="patient"><SmartPrescriptionScanner /></ProtectedRoute>
           } />
 
           {/* Doctor-only routes */}
@@ -85,9 +85,9 @@ function App() {
               <DoctorDashboard />
             </ProtectedRoute>
           } />
-          <Route path="/symptom-predictor" element={<SymptomPredictor />} />
-          <Route path="/medicine-reminder" element={<MedicineReminder />} />
-        </Routes>
+          <Route path="/symptom-predictor" element={<ProtectedRoute requiredRole="patient"><SymptomPredictor /></ProtectedRoute>} />
+          <Route path="/medicine-reminder" element={<ProtectedRoute requiredRole="patient"><MedicineReminder /></ProtectedRoute>} />
+        </Routes></Suspense>
       </main>
 
       <Footer />

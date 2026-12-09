@@ -6,14 +6,14 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
+  const token = sessionStorage.getItem("token");
+  const role = sessionStorage.getItem("role");
   useEffect(() => { setOpen(false); }, [location.pathname]);
   const links = !token ? [["Home", "/"], ["Services", "/services"], ["Resources", "/activities"]]
     : role === "doctor" ? [["Overview", "/doctor/dashboard"], ["Tools", "/services"], ["Resources", "/activities"]]
     : [["Overview", "/dashboard"], ["Doctors", "/doctors-list"], ["Appointments", "/my-appointments"], ["Symptoms", "/symptom"], ["Documents", "/docUpload"]];
   function logout() {
-    ["token", "user", "role", "patientId"].forEach(key => localStorage.removeItem(key));
+    ["token", "user", "role", "patientId"].forEach(key => sessionStorage.removeItem(key));
     setOpen(false);
     navigate("/login");
   }

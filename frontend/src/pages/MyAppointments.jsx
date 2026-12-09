@@ -1,6 +1,3 @@
-// ============================================================
-// MyAppointments.jsx
-// ============================================================
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { motion } from "framer-motion";
@@ -17,14 +14,14 @@ const STATUS_STYLES = {
 export default function MyAppointments() {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
   useEffect(() => {
     axios.get("/api/appointments/my", { headers: { Authorization: `Bearer ${token}` } })
       .then((res) => setAppointments(res.data))
       .catch(() => toast.error("Failed to load appointments."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [token]);
 
   return (
     <div
@@ -145,7 +142,7 @@ export default function MyAppointments() {
                             color: "#0a7e6e",
                           }}
                         >
-                          <strong>Doctor's Notes:</strong> {appt.notes}
+                          <strong>Doctor&apos;s Notes:</strong> {appt.notes}
                         </div>
                       )}
                     </div>

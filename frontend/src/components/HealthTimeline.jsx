@@ -1,21 +1,5 @@
-// src/components/HealthTimeline.jsx
-// ─── AI Personal Health Timeline ─────────────────────────────
-//
-// THE MAIN HIGHLIGHT FEATURE — shown on both dashboards.
-//
-// PATIENT DASHBOARD usage:
-//   import HealthTimeline from "../components/HealthTimeline";
-//   <HealthTimeline mode="patient" />
-//
-// DOCTOR DASHBOARD usage (shows all patients' stories):
-//   import HealthTimeline from "../components/HealthTimeline";
-//   <HealthTimeline mode="doctor" patients={patients} appointments={appointments} />
-//
-// Uses: Claude claude-sonnet-4-6 to narrate health journeys
-// Data: symptoms, appointments, mood, medicines from your existing APIs
-// ─────────────────────────────────────────────────────────────
-
-import { useState, useEffect, useCallback } from "react";
+import { readJSON, medicineStorageKey } from "../utils/storage";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import toast from "react-hot-toast";
@@ -51,9 +35,7 @@ const TREND_ICONS = {
 };
 
 // ── Claude API call ───────────────────────────────────────────
-async function generateTimeline(patientData, mode) {
-  return await generateHealthTimeline(patientData, mode);
-}
+
 
 // ── Health Score Ring ─────────────────────────────────────────
 
@@ -136,7 +118,7 @@ function ChapterCard({ chapter, index, isLast }) {
 
                 {/* Story */}
                 <p style={{ fontSize: "0.84rem", color: "#334155", lineHeight: 1.7, margin: "0 0 12px", fontStyle: "italic" }}>
-                  "{chapter.story}"
+                  &quot;{chapter.story}&quot;
                 </p>
 
                 {/* Key events */}
@@ -184,7 +166,7 @@ function PatientStoryCard({ patient, appointments, index }) {
     if (story) { setOpen(o => !o); return; }
     setLoading(true);
     try {
-      const result = await generateTimeline({
+      const result = await generateHealthTimeline({
         name: patient.name,
         symptoms: [],
         appointments: patientAppts,
@@ -281,9 +263,9 @@ function PatientStoryCard({ patient, appointments, index }) {
 
 // ── MAIN COMPONENT ────────────────────────────────────────────
 export default function HealthTimeline({ mode = "patient", patients = [], appointments = [] }) {
-  const user    = JSON.parse(localStorage.getItem("user") || "{}");
-  const token   = localStorage.getItem("token");
-  const headers = { Authorization: `Bearer ${token}` };
+  const user    = readJSON("user", {}, sessionStorage);
+  const token   = sessionStorage.getItem("token");
+  const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
 
   const [story,     setStory]     = useState(null);
   const [loading,   setLoading]   = useState(false);
@@ -303,17 +285,17 @@ export default function HealthTimeline({ mode = "patient", patients = [], appoin
         ]);
         setSymptoms(sympRes.data || []);
         setMyAppts(apptRes.data  || []);
-        const saved = JSON.parse(localStorage.getItem("cp_medicines") || "[]");
+        const saved = readJSON(medicineStorageKey(), []);
         setMedicines(saved);
       } catch { /* silent */ }
     };
     load();
-  }, [mode, user.id]);
+  }, [mode, user.id, headers]);
 
   const generateStory = useCallback(async () => {
     setLoading(true);
     try {
-      const result = await generateTimeline({
+      const result = await generateHealthTimeline({
         name:         user.name || "Patient",
         symptoms,
         appointments: myAppts,
@@ -321,9 +303,9 @@ export default function HealthTimeline({ mode = "patient", patients = [], appoin
       }, mode);
       setStory(result);
       setGenerated(true);
-    } catch (e) {
+    } catch {
       toast.error("Could not generate your health timeline. Check your backend is running.");
-      console.error(e);
+
     } finally {
       setLoading(false);
     }
@@ -480,7 +462,7 @@ export default function HealthTimeline({ mode = "patient", patients = [], appoin
                   <span style={{ color: "rgba(255,255,255,0.4)", fontSize: "0.62rem", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase" }}>AI-assisted review</span>
                 </div>
                 <h2 style={{ color: "white", fontWeight: 800, fontSize: "clamp(1.1rem, 2.5vw, 1.5rem)", margin: "0 0 8px", letterSpacing: "-0.02em", lineHeight: 1.3 }}>
-                  {user.name}'s Health Journey
+                  {user.name}&apos;s Health Journey
                 </h2>
                 <p style={{ color: "rgba(255,255,255,0.65)", fontSize: "0.875rem", margin: "0 0 16px", lineHeight: 1.6, maxWidth: 500 }}>
                   {story.overallArc}
@@ -567,7 +549,7 @@ export default function HealthTimeline({ mode = "patient", patients = [], appoin
                 <p style={{ fontWeight: 800, color: "#7c3aed", margin: 0, fontSize: "0.78rem" }}>Message from CareAI</p>
               </div>
               <p style={{ fontSize: "0.82rem", color: "#334155", margin: 0, lineHeight: 1.7, fontStyle: "italic" }}>
-                "{story.aiMessage}"
+                &quot;{story.aiMessage}&quot;
               </p>
             </div>
 

@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 const createToken = (id, role) => {
-  return jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: "30d" });
+  return jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: "8h", algorithm: "HS256" });
 };
 
 // Register Patient
@@ -11,12 +11,12 @@ export const registerPatient = async (req, res) => {
   try {
     const { name, email, password, age, gender } = req.body;
 
-    if (!name || !email || !password || !age || !gender) {
+    if (typeof name !== "string" || !name.trim() || name.length > 100 || typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || typeof password !== "string" || !["male", "female", "other"].includes(gender) || !Number.isFinite(Number(age)) || Number(age) < 18 || Number(age) > 120) {
       return res.status(400).json({ message: "All fields are required." });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({ message: "Password must be 6+ characters." });
+    if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
+      return res.status(400).json({ message: "Password must contain at least 8 characters and at most 72 UTF-8 bytes." });
     }
 
     const existingPatient = await Patient.findOne({ email });
@@ -46,8 +46,8 @@ export const registerPatient = async (req, res) => {
         role: newPatient.role,
       },
     });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  } catch {
+    res.status(500).json({ message: "The request could not be completed. Please retry." });
   }
 };
 
@@ -55,6 +55,8 @@ export const registerPatient = async (req, res) => {
 export const loginPatient = async (req, res) => {
   try {
     const { email, password } = req.body;
+
+    if (typeof email !== "string" || email.length > 254 || typeof password !== "string" || Buffer.byteLength(password, "utf8") > 72) return res.status(400).json({ message: "Enter a valid email and password." });
 
     const patient = await Patient.findOne({ email });
     if (!patient) return res.status(400).json({ message: "Invalid credentials" });
@@ -73,8 +75,8 @@ export const loginPatient = async (req, res) => {
         role: patient.role,
       },
     });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  } catch {
+    res.status(500).json({ message: "The request could not be completed. Please retry." });
   }
 };
 
@@ -84,7 +86,7 @@ export const getPatientProfile = async (req, res) => {
     const patient = await Patient.findById(req.user.id).select("-password");
     if (!patient) return res.status(404).json({ message: "Patient not found" });
     res.json(patient);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  } catch {
+    res.status(500).json({ message: "The request could not be completed. Please retry." });
   }
 };

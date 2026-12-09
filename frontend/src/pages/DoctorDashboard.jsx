@@ -1,4 +1,5 @@
-import { useEffect, useState, useMemo } from "react";
+import { readJSON } from "../utils/storage";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
@@ -12,7 +13,7 @@ import {
 import {
   Calendar, Users, Clock, TrendingUp, FileText, Activity,
   ChevronRight, Plus, X, Check, ToggleLeft, ToggleRight,
-  AlertCircle, Eye,
+  Eye,
 } from "lucide-react";
 
 // ─── CONSTANTS ────────────────────────────────────────────────
@@ -131,8 +132,8 @@ function useChartData(appointments) {
 }
 
 // ─── TAB: OVERVIEW ────────────────────────────────────────────
-function OverviewTab({ appointments, stats, setTab }) {
-  const { monthly, statusDist, weeklyActivity } = useChartData(appointments);
+function OverviewTab({ appointments, setTab }) {
+  const { monthly, weeklyActivity } = useChartData(appointments);
 
   const completionRate = appointments.length
     ? Math.round((appointments.filter(a => a.status === "completed").length / appointments.length) * 100) : 0;
@@ -497,7 +498,7 @@ function PatientsTab({ patients, appointments, loading }) {
 
 // ─── TAB: PRESCRIPTION ────────────────────────────────────────
 function PrescriptionTab({ patients }) {
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const user = readJSON("user", {}, sessionStorage);
   const [form, setForm] = useState({ patientId: "", diagnosis: "", followUp: "", notes: "", medicines: [{ name: "", dosage: "", frequency: "", duration: "", instructions: "" }] });
   const [generated, setGenerated] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -650,7 +651,7 @@ function PrescriptionTab({ patients }) {
 
 // ─── TAB: SCHEDULE ────────────────────────────────────────────
 function ScheduleTab({ appointments }) {
-  const scheduleKey = "carepulse_schedule_" + (JSON.parse(localStorage.getItem("user") || "{}").id || "doctor");
+  const scheduleKey = "carepulse_schedule_" + (readJSON("user", {}, sessionStorage).id || "doctor");
   const [schedule, setSchedule] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(scheduleKey));
@@ -898,9 +899,9 @@ function AnalyticsTab({ appointments, stats }) {
 
 // ─── MAIN DASHBOARD ───────────────────────────────────────────
 export default function DoctorDashboard() {
-  const user     = JSON.parse(localStorage.getItem("user") || "{}");
-  const token    = localStorage.getItem("token");
-  const headers  = { Authorization: `Bearer ${token}` };
+  const user     = readJSON("user", {}, sessionStorage);
+  const token    = sessionStorage.getItem("token");
+  const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
 
   const [tab,          setTab]          = useState("overview");
   const [appointments, setAppointments] = useState([]);
@@ -909,7 +910,7 @@ export default function DoctorDashboard() {
   const [loadError, setLoadError] = useState("");
   const [loading,      setLoading]      = useState(true);
 
-  const fetchAll = async () => {
+  const fetchAll = useCallback(async () => {
     setLoadError("");
     setLoading(true);
     try {
@@ -927,9 +928,9 @@ export default function DoctorDashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [headers]);
 
-  useEffect(() => { fetchAll(); }, []);
+  useEffect(() => { fetchAll(); }, [fetchAll]);
 
   // Call real API, then update state optimistically + refresh stats
   const handleApptUpdate = async (id, status, notes) => {
@@ -995,7 +996,7 @@ export default function DoctorDashboard() {
         {/* Tab Content */}
         <AnimatePresence mode="wait">
           <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.17 }}>
-            {tab === "overview"     && <OverviewTab appointments={appointments} stats={stats} setTab={setTab} />}
+            {tab === "overview"     && <OverviewTab appointments={appointments} setTab={setTab} />}
             {tab === "appointments" && <AppointmentsTab appointments={appointments} onUpdate={handleApptUpdate} loading={loading} />}
             {tab === "patients"     && <><PatientsTab patients={patients} appointments={appointments} loading={loading} />{!loading && patients.length > 0 && <PatientRiskPanel patients={patients} />}</>}
             {tab === "prescription" && <PrescriptionTab patients={patients} />}

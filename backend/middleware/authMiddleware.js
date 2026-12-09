@@ -10,10 +10,13 @@ const authMiddleware = (req, res, next) => {
   const token = authHeader.split(" ")[1]; // Extract token from "Bearer <token>"
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // Attach user info to request
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+    if (!decoded || typeof decoded.id !== "string" || !/^[a-f0-9]{24}$/i.test(decoded.id) || !["patient", "doctor"].includes(decoded.role)) {
+      return res.status(401).json({ message: "Invalid token." });
+    }
+    req.user = { id: decoded.id, role: decoded.role };
     next();
-  } catch (error) {
+  } catch {
     return res.status(401).json({ message: "Invalid token." });
   }
 };

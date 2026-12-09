@@ -1,20 +1,3 @@
-// src/components/PatientRiskPanel.jsx
-// ─── Patient Risk Flagging (Doctor Dashboard Widget) ──────────
-// HOW TO USE: Add to your DoctorDashboard.jsx Overview tab:
-//
-// import PatientRiskPanel from "../components/PatientRiskPanel";
-// ...
-// {tab === "overview" && (
-//   <>
-//     <OverviewTab ... />
-//     <PatientRiskPanel patients={patients} />  ← add this
-//   </>
-// )}
-//
-// Uses: GET /api/symptoms/  (existing doctor route — returns all symptoms)
-// AI:   Gemini assessPatientRisk per patient (batched, max 5)
-// ─────────────────────────────────────────────────────────────
-
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
@@ -50,8 +33,8 @@ function PatientRiskCard({ patient, symptoms, index }) {
           const result = await assessPatientRisk(patient.name, patientSymptoms);
           setAssessment(result);
         }
-      } catch (err) {
-        console.error("RISK ASSESSMENT ERROR:", err);
+      } catch {
+
         setAssessment({ riskLevel: "unknown", riskBadge: "Unavailable", topConcerns: [], deterioratingPattern: false, alertMessage: "Could not assess risk.", recommendedAction: "Manual review needed" });
       } finally {
         setLoading(false);
@@ -165,11 +148,10 @@ function PatientRiskCard({ patient, symptoms, index }) {
 }
 
 export default function PatientRiskPanel({ patients = [] }) {
-  const token   = localStorage.getItem("token");
+  const token   = sessionStorage.getItem("token");
   const headers = { Authorization: `Bearer ${token}` };
 
   const [allSymptoms, setAllSymptoms] = useState([]);
-  const [loading,     setLoading]     = useState(true);
   const [analyzing,   setAnalyzing]   = useState(false);
   const [active,      setActive]      = useState(false);
   const [fetchError, setFetchError] = useState("");
@@ -179,7 +161,6 @@ export default function PatientRiskPanel({ patients = [] }) {
   const runAnalysis = async () => {
     if (analyzing || patients.length === 0) return;
     setAnalyzing(true);
-    setLoading(true);
     setFetchError("");
     try {
 
@@ -189,14 +170,13 @@ export default function PatientRiskPanel({ patients = [] }) {
       if (!Array.isArray(res.data)) throw new Error("Invalid symptom records response");
       setAllSymptoms(res.data);
       setActive(true);
-    } catch(err) {
+    } catch {
       // Symptoms endpoint might need doctor auth — fallback to empty
-      console.error("SYMPTOMS FETCH ERROR:", err);
+
       setAllSymptoms([]);
       setActive(false);
       setFetchError("Symptom records could not load. No patient risk has been assessed.");
     } finally {
-      setLoading(false);
       setAnalyzing(false);
     }
   };

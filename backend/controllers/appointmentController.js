@@ -1,5 +1,5 @@
 import Appointment from "../models/Appointment.js";
-import Patient from "../models/Patient.js";
+
 import Doctor from "../models/Doctor.js";
 
 // Patient books an appointment with a doctor
@@ -21,8 +21,8 @@ export const bookAppointment = async (req, res) => {
 
     await appointment.save();
     res.status(201).json({ message: "Appointment booked successfully.", appointment });
-  } catch (error) {
-    res.status(500).json({ message: "Server error.", error: error.message });
+  } catch {
+    res.status(500).json({ message: "Server error." });
   }
 };
 
@@ -33,7 +33,7 @@ export const getMyAppointments = async (req, res) => {
       .populate("doctor", "name specialization experience")
       .sort({ createdAt: -1 });
     res.status(200).json(appointments);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Server error." });
   }
 };
@@ -45,7 +45,7 @@ export const getDoctorAppointments = async (req, res) => {
       .populate("patient", "name email age gender")
       .sort({ createdAt: -1 });
     res.status(200).json(appointments);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Server error." });
   }
 };
@@ -67,7 +67,7 @@ export const updateAppointment = async (req, res) => {
 
     if (!appointment) return res.status(404).json({ message: "Appointment not found." });
     res.status(200).json(appointment);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Server error." });
   }
 };
@@ -95,7 +95,7 @@ export const getDoctorPatients = async (req, res) => {
     });
 
     res.status(200).json(patients);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Server error." });
   }
 };
@@ -112,7 +112,7 @@ export const getDoctorStats = async (req, res) => {
     const uniquePatients = allAppts.length;
 
     res.status(200).json({ total, todayCount, pending, uniquePatients });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Server error." });
   }
 };
@@ -120,9 +120,9 @@ export const getDoctorStats = async (req, res) => {
 // Get all doctors (public, for patient to browse)
 export const getAllDoctors = async (req, res) => {
   try {
-    const doctors = await Doctor.find().select("-password");
+    const doctors = await Doctor.find().select("name specialization experience gender");
     res.status(200).json(doctors);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Server error." });
   }
 };

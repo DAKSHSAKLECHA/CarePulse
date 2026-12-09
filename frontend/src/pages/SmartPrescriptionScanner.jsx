@@ -1,10 +1,3 @@
-// src/pages/SmartPrescriptionScanner.jsx
-// ─── AI Prescription Scanner ──────────────────────────────────
-// Route: /smart-scanner  (add to your router)
-// Uses: Gemini Vision to extract data from uploaded prescriptions
-// Enhances: DocumentUpload flow — patients can scan before uploading
-// ─────────────────────────────────────────────────────────────
-
 import { useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { scanPrescription } from "../../services/aiService";
@@ -16,12 +9,6 @@ const NAVY = "#0d1b2a";
 const INDIGO = "#0a7367";
 
 const card = { background: "white", borderRadius: 12, border: "1px solid #e8edf2", boxShadow: "none" };
-
-const SEVERITY_STYLES = {
-  minor:    { bg: "#f0fdf9", color: "#0a7e6e", border: "rgba(10,126,110,0.18)"  },
-  moderate: { bg: "#fffbeb", color: "#b45309", border: "rgba(180,83,9,0.18)"   },
-  severe:   { bg: "#fef2f2", color: "#dc2626", border: "rgba(220,38,38,0.18)"  },
-};
 
 function fileToBase64(file) {
   return new Promise((res, rej) => {
@@ -138,7 +125,7 @@ export default function SmartPrescriptionScanner() {
       const msg = e.message?.includes("Claude") ? "Claude AI analysis failed. Please try again." : "Could not read document. Try a clearer image.";
       setError(msg);
       toast.error("Scan failed.");
-      console.error(e);
+
     } finally {
       setScanning(false);
     }

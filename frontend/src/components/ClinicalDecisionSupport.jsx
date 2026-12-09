@@ -1,22 +1,3 @@
-// src/components/ClinicalDecisionSupport.jsx
-// ─── CareAI Clinical Decision Support System (CDSS) ──────────
-//
-// The most clinically advanced feature in CarePulse.
-// Used by real hospitals worldwide — now in your project.
-//
-// Contains 4 components:
-//   1. ClinicalBrief       → Doctor sees AI pre-analysis per patient
-//   2. SOAPNoteGenerator   → Auto-generates hospital-standard notes
-//   3. PreAppointmentBrief → Patient gets "what to tell your doctor"
-//   4. DiagnosisAssist     → 3 ranked differentials with reasoning
-//
-// DOCTOR DASHBOARD usage:
-//   import { ClinicalBrief, SOAPNoteGenerator, DiagnosisAssist } from "../components/ClinicalDecisionSupport";
-//
-// PATIENT DASHBOARD usage:
-//   import { PreAppointmentBrief } from "../components/ClinicalDecisionSupport";
-// ─────────────────────────────────────────────────────────────
-
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
@@ -36,15 +17,6 @@ const INDIGO = "#0a7367";
 const card  = { background: "white", borderRadius: 12, border: "1px solid #e8edf2", boxShadow: "none" };
 
 // ── Shared loading state ──────────────────────────────────────
-function AILoader({ label = "CareAI is analysing…" }) {
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 18px", background: "#f7f9fa", borderRadius: 14, border: "1px solid rgba(10,126,110,0.12)" }}>
-      <div style={{ width: 20, height: 20, border: `2px solid ${TEAL}`, borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite", flexShrink: 0 }} />
-      <p style={{ fontWeight: 600, color: TEAL, margin: 0, fontSize: "0.82rem" }}>{label}</p>
-    </div>
-  );
-}
-
 // ── Copy button ───────────────────────────────────────────────
 function CopyBtn({ text }) {
   const [copied, setCopied] = useState(false);
@@ -87,13 +59,7 @@ export function ClinicalBrief({ patient, appointments = [], symptoms = [] }) {
     if (brief) { setOpen(o => !o); return; }
     setLoading(true);
     try {
-      const apptSummary = patientAppts.slice(0, 8).map(a =>
-        `${a.date || a.createdAt}: ${a.reason || "General"} — ${a.status}${a.notes ? " | Notes: " + a.notes : ""}`
-      ).join("\n");
 
-      const symptomSummary = symptoms.slice(0, 10).map(s =>
-        `${s.date}: ${s.symptoms} (mood: ${s.mood})`
-      ).join("\n");
 
       const result = await generateClinicalBrief(
         patient,
@@ -103,8 +69,8 @@ export function ClinicalBrief({ patient, appointments = [], symptoms = [] }) {
 
       setBrief(result);
       setOpen(true);
-    } catch (e) {
-      console.error(e);
+    } catch {
+
       toast.error("CareAI clinical brief unavailable.");
     } finally {
       setLoading(false);
@@ -154,7 +120,7 @@ export function ClinicalBrief({ patient, appointments = [], symptoms = [] }) {
                 {/* Clinical summary */}
                 <div>
                   <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.08em", margin: "0 0 6px" }}>Clinical Overview</p>
-                  <p style={{ fontSize: "0.82rem", color: "#1e293b", margin: 0, lineHeight: 1.65, fontStyle: "italic" }}>"{brief.clinicalSummary}"</p>
+                  <p style={{ fontSize: "0.82rem", color: "#1e293b", margin: 0, lineHeight: 1.65, fontStyle: "italic" }}>&quot;{brief.clinicalSummary}&quot;</p>
                 </div>
 
                 {/* Red flags */}
@@ -253,9 +219,9 @@ export function SOAPNoteGenerator({ patient, appointment }) {
 
       setSoap(result);
       setOpen(true);
-    } catch (e) {
+    } catch {
       toast.error("SOAP note generation failed.");
-      console.error(e);
+
     } finally {
       setLoading(false);
     }
@@ -403,9 +369,6 @@ export function PreAppointmentBrief({ appointment, recentSymptoms = [] }) {
     if (brief) { setOpen(o => !o); return; }
     setLoading(true);
     try {
-      const symptomSummary = recentSymptoms.slice(0, 7).map(s =>
-        `${s.date}: ${s.symptoms} (mood: ${s.mood})`
-      ).join("\n");
 
       const result = await generatePreAppointmentBrief(
         appointment,
@@ -413,9 +376,9 @@ export function PreAppointmentBrief({ appointment, recentSymptoms = [] }) {
       );
       setBrief(result);
       setOpen(true);
-    } catch (e) {
+    } catch {
       toast.error("CareAI brief unavailable. Please try again.");
-      console.error(e);
+
     } finally {
       setLoading(false);
     }
@@ -453,7 +416,7 @@ export function PreAppointmentBrief({ appointment, recentSymptoms = [] }) {
             <div style={{ padding: "18px", display: "flex", flexDirection: "column", gap: 14 }}>
 
               {/* Greeting */}
-              <p style={{ fontSize: "0.875rem", color: "#1e293b", margin: 0, lineHeight: 1.65, fontStyle: "italic" }}>"{brief.greeting}"</p>
+              <p style={{ fontSize: "0.875rem", color: "#1e293b", margin: 0, lineHeight: 1.65, fontStyle: "italic" }}>&quot;{brief.greeting}&quot;</p>
 
               {/* Urgent flag */}
               {brief.urgentFlag && (
@@ -526,9 +489,6 @@ export function DiagnosisAssist({ patient, symptoms = [], onDiagnosisSelect }) {
     if (!patient) { toast.error("Select a patient first."); return; }
     setLoading(true);
     try {
-      const symptomSummary = symptoms.slice(0, 10).map(s =>
-        `${s.date}: ${s.symptoms} (mood: ${s.mood}, notes: ${s.notes || "none"})`
-      ).join("\n");
 
       const res = await generateDiagnosisAssist(
         patient,
@@ -536,9 +496,9 @@ export function DiagnosisAssist({ patient, symptoms = [], onDiagnosisSelect }) {
       );
       setResult(res);
       setOpen(true);
-    } catch (e) {
+    } catch {
       toast.error("CareAI diagnosis assist unavailable.");
-      console.error(e);
+
     } finally {
       setLoading(false);
     }
@@ -554,7 +514,7 @@ export function DiagnosisAssist({ patient, symptoms = [], onDiagnosisSelect }) {
           </div>
           <div>
             <p style={{ color: "white", fontWeight: 800, margin: 0, fontSize: "0.9rem" }}>CareAI Diagnosis Assist</p>
-            <p style={{ color: "rgba(255,255,255,0.55)", fontSize: "0.65rem", margin: 0 }}>Evidence-based differential diagnoses</p>
+            <p style={{ color: "rgba(255,255,255,0.55)", fontSize: "0.65rem", margin: 0 }}>Unverified synthetic-data demonstration</p>
           </div>
         </div>
         <button onClick={generate} disabled={loading || !patient}
@@ -644,7 +604,7 @@ export function DiagnosisAssist({ patient, symptoms = [], onDiagnosisSelect }) {
                 )}
                 <div style={{ background: "#f0fdf9", borderRadius: 12, padding: "11px 13px", border: "1px solid rgba(10,126,110,0.12)" }}>
                   <p style={{ fontSize: "0.6rem", fontWeight: 700, color: TEAL, textTransform: "uppercase", letterSpacing: "0.08em", margin: "0 0 7px", display: "flex", alignItems: "center", gap: 4 }}><TrendingUp size={9} /> Clinical Pearl</p>
-                  <p style={{ fontSize: "0.75rem", color: "#1e293b", margin: 0, lineHeight: 1.5, fontStyle: "italic" }}>"{result.clinicalPearl}"</p>
+                  <p style={{ fontSize: "0.75rem", color: "#1e293b", margin: 0, lineHeight: 1.5, fontStyle: "italic" }}>&quot;{result.clinicalPearl}&quot;</p>
                 </div>
               </div>
 

@@ -1,3 +1,4 @@
+import { readJSON } from "../utils/storage";
 import { MessageSquare, Send, LoaderCircle } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
@@ -85,7 +86,7 @@ function MessageBubble({ msg, index }) {
       {/* User avatar */}
       {isUser && (
         <div style={{ width: 32, height: 32, borderRadius: 10, background: "#4f46e5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.8rem", flexShrink: 0, marginLeft: 8, alignSelf: "flex-end", fontWeight: 800, color: "white" }}>
-          {(JSON.parse(localStorage.getItem("user") || "{}").name || "U").charAt(0).toUpperCase()}
+          {(readJSON("user", {}, sessionStorage).name || "U").charAt(0).toUpperCase()}
         </div>
       )}
     </motion.div>
@@ -100,7 +101,7 @@ export default function Chatbot() {
   }]);
   const [input,     setInput]     = useState("");
   const [isTyping,  setIsTyping]  = useState(false);
-  const [history,   setHistory]   = useState([]); // conversation history for Claude
+  const [history,   setHistory]   = useState([]); // conversation history for the AI service
   const messagesEndRef = useRef(null);
   const inputRef        = useRef(null);
 
@@ -119,7 +120,7 @@ export default function Chatbot() {
     setInput("");
     setIsTyping(true);
 
-    // Build conversation history for Claude (maintains context)
+    // Build conversation history for the AI service (maintains context)
     const newHistory = [...history, { role: "user", content: userText }];
 
     try {
@@ -134,7 +135,7 @@ export default function Chatbot() {
       setMessages(prev => [...prev, { text: botText, sender: "bot", time: botTime }]);
 
     } catch (err) {
-      console.error("Chatbot error:", err);
+
       const errorMsg = err.message?.includes("API key") || err.message?.includes("401")
         ? "⚠️ The AI service is temporarily unavailable. Please try again later."
         : err.message?.includes("fetch") || err.message?.includes("network")

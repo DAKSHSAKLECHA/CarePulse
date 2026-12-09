@@ -3,9 +3,7 @@ import { LoaderCircle, UserRound, Stethoscope } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
-
-// ✅ FIXED — use relative /api paths (no baseUrl needed, Vite proxy handles it)
-const inputStyle = (accent) => ({
+const inputStyle = () => ({
   width: "100%",
   padding: "12px 16px",
   borderRadius: 10,
@@ -34,7 +32,7 @@ function Input({ type, name, placeholder, value, onChange, required, accent, dis
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       style={{
-        ...inputStyle(accent),
+        ...inputStyle(),
         borderColor: focused ? accent : "#e2e8f0",
         boxShadow: focused ? `0 0 0 3px ${accent}18` : "none",
       }}
@@ -72,8 +70,6 @@ export default function AuthPage() {
     submittingRef.current = true;
     setSubmitting(true);
     setError("");
-
-    // ✅ FIXED — relative URLs, no baseUrl, Vite proxy forwards to localhost:5000
     const url = role === "patient"
       ? (isLogin ? `/api/auth/login` : `/api/auth/register`)
       : (isLogin ? `/api/doctor/login` : `/api/doctor/register`);
@@ -84,7 +80,7 @@ export default function AuthPage() {
           name: formData.name,
           email: formData.email,
           password: formData.password,
-          gender: formData.gender,   // ✅ always sent, enum: ["male","female","other"]
+          gender: formData.gender,
           ...(role === "patient"
             ? { age: formData.age }
             : { specialization: formData.specialization, experience: formData.experience }
@@ -102,11 +98,11 @@ export default function AuthPage() {
       if (!res.ok) throw new Error(data.message || "Something went wrong");
 
       if (data.token) {
-        localStorage.setItem("token",     data.token);
-        localStorage.setItem("user",      JSON.stringify(data.user));
-        localStorage.setItem("role",      data.user.role);
+        sessionStorage.setItem("token",     data.token);
+        sessionStorage.setItem("user",      JSON.stringify(data.user));
+        sessionStorage.setItem("role",      data.user.role);
         if (data.user.role === "patient") {
-          localStorage.setItem("patientId", JSON.stringify(data.user.id));
+          sessionStorage.setItem("patientId", JSON.stringify(data.user.id));
         }
         toast.success(isLogin ? "Welcome back!" : "Account created!");
         navigate(data.user.role === "doctor" ? "/doctor/dashboard" : "/dashboard");
@@ -177,7 +173,7 @@ export default function AuthPage() {
 
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                     {role === "patient" ? (
-                      <Input type="number" name="age" placeholder="Age" value={formData.age} onChange={handleChange} required disabled={submitting} accent={accent} />
+                      <Input type="number" name="age" placeholder="Age (18 or older; demo accounts only)" value={formData.age} onChange={handleChange} required disabled={submitting} accent={accent} />
                     ) : (
                       <Input type="text" name="specialization" placeholder="Specialization" value={formData.specialization} onChange={handleChange} required disabled={submitting} accent={accent} />
                     )}
@@ -191,7 +187,7 @@ export default function AuthPage() {
                       onChange={handleChange}
                       required
                       style={{
-                        ...inputStyle(accent),
+                        ...inputStyle(),
                         borderColor: formData.gender ? accent : "#e2e8f0",
                         boxShadow: formData.gender ? `0 0 0 3px ${accent}18` : "none",
                         color: formData.gender ? "#0d1b2a" : "#94a3b8",

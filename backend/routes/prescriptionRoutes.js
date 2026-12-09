@@ -1,5 +1,5 @@
 import express from "express";
-import { uploadPrescription, getPrescriptions } from "../controllers/prescriptionController.js";
+import { uploadPrescription, getPrescriptions, downloadPrescription } from "../controllers/prescriptionController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 import roleMiddleware from "../middleware/roleMiddleware.js";
 import upload from "../middleware/multerMiddleware.js"; // Multer middleware for file upload
@@ -11,5 +11,6 @@ router.post("/upload", authMiddleware, roleMiddleware("patient"), upload.single(
 
 // Route to get all prescriptions (Protected)
 router.get("/", authMiddleware, roleMiddleware("patient"), getPrescriptions);
+router.get("/:id/download", authMiddleware, roleMiddleware("patient"), downloadPrescription);
 
 export default router;

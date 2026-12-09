@@ -1,11 +1,5 @@
-// src/pages/SymptomPredictor.jsx
-// ─── AI Symptom → Disease Prediction ─────────────────────────
-// Route: /symptom-predictor  (add to your router)
-// Uses: GET /api/symptoms/patient/:patientId  (existing route)
-// AI:   Gemini 1.5 Flash via gemini.js
-// ─────────────────────────────────────────────────────────────
-
-import { useState, useEffect } from "react";
+import { readJSON } from "../utils/storage";
+import { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import { predictDisease } from "../../services/aiService";
@@ -53,11 +47,9 @@ function PulseLoader() {
 }
 
 export default function SymptomPredictor() {
-  const user    = JSON.parse(localStorage.getItem("user") || "{}");
-  // const rawToken = localStorage.getItem("token");
-  // const token = rawToken?.replace(/^"|"$/g, "");
-  const token = localStorage.getItem("token");
-  const headers = { Authorization: `Bearer ${token}` };
+  const user    = readJSON("user", {}, sessionStorage);
+  const token = sessionStorage.getItem("token");
+  const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
 
   const [symptoms,    setSymptoms]    = useState([]);
   const [result,      setResult]      = useState(null);
@@ -77,7 +69,7 @@ export default function SymptomPredictor() {
       }
     };
     fetch();
-  }, []);
+  }, [headers, user.id]);
 
   const runAnalysis = async () => {
     if (symptoms.length < 3) {
@@ -94,10 +86,10 @@ export default function SymptomPredictor() {
 
 
       setResult(data);
-    } catch (e) {
+    } catch {
       setError("CareAI analysis unavailable. Please try again shortly.");
       toast.error("AI error — see console for details.");
-      console.error(e);
+
     } finally {
       setLoading(false);
     }

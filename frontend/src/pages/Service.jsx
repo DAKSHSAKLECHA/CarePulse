@@ -12,7 +12,7 @@ const patientTools = [
   { title: "Health resources", description: "Browse exercise, relaxation and general wellbeing resources.", path: "/activities", icon: BookOpen, group: "Information & preparation" },
 ];
 export default function ServiceSection() {
-  const doctor = localStorage.getItem("role") === "doctor";
+  const doctor = sessionStorage.getItem("role") === "doctor";
   const tools = doctor ? [
     { title: "Practice overview", description: "Review appointment counts and recent patient activity.", path: "/doctor/dashboard", icon: LayoutDashboard, group: "Practice tools" },
     { title: "Appointments & patients", description: "Manage appointment requests and review records shared through your patient relationships.", path: "/doctor/dashboard", icon: CalendarDays, group: "Practice tools" },

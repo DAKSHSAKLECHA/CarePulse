@@ -10,25 +10,14 @@ import {
   generatePreAppointmentBriefService,
   generateDiagnosisAssistService,
 } from "../services/aiService.js";
-
-// ─────────────────────────────────────────────────────────────
-// FEATURE 1: Symptom → Disease Prediction
-// POST /api/ai/predict-disease  |  Role: patient
-// ─────────────────────────────────────────────────────────────
 export const predictDisease = async (req, res) => {
   try {
     const result = await predictDiseaseService(req.body.symptomEntries);
     res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({ message: "AI error.", error: error.message });
+  } catch {
+    res.status(500).json({ message: "AI error." });
   }
 };
-
-
-// ─────────────────────────────────────────────────────────────
-// FEATURE 2: ChatBot 
-// POST /api/ai/chat  |  Role: patient
-// ─────────────────────────────────────────────────────────────
 export const chatWithAI = async (req, res) => {
   try {
     const { history } = req.body;
@@ -39,33 +28,20 @@ export const chatWithAI = async (req, res) => {
 
     const result = await chatService(history);
     res.status(200).json(result);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+  } catch {
+    res.status(500).json({ message: "The request could not be completed. Please retry." });
   }
 };
-
-
-// ─────────────────────────────────────────────────────────────
-// FEATURE 3: AITriage 
-// POST /api/ai/chat  |  Role: patient
-// ─────────────────────────────────────────────────────────────
 export const triageSymptoms = async (req, res) => {
   try {
     const result = await triageSymptomsService(req.body);
     res.status(200).json(result);
-  } catch (error) {
+  } catch {
     res.status(500).json({
-      message: "AI error.",
-      error: error.message,
+      message: "AI error."
     });
   }
 };
-
-
-// ─────────────────────────────────────────────────────────────
-// FEATURE 4: Smart Prescription Scanner
-// POST /api/ai/scan-prescription
-// ─────────────────────────────────────────────────────────────
 export const scanPrescription = async (req, res) => {
   try {
     const { base64Data, mimeType } = req.body;
@@ -73,18 +49,12 @@ export const scanPrescription = async (req, res) => {
     const result = await scanPrescriptionService(base64Data, mimeType);
 
     res.status(200).json(result);
-  } catch (error) {
+  } catch {
     res.status(500).json({
-      message: "AI error.",
-      error: error.message,
+      message: "AI error."
     });
   }
 };
-
-
-// ─────────────────────────────────────────────────────────────
-// FEATURE 5: Patient Risk Assessment
-// ─────────────────────────────────────────────────────────────
 export const assessPatientRisk = async (req, res) => {
   try {
     const { patientName, recentSymptoms } = req.body;
@@ -96,18 +66,12 @@ export const assessPatientRisk = async (req, res) => {
 
     res.status(200).json(result);
 
-  } catch (error) {
+  } catch {
     res.status(500).json({
-      message: "AI error.",
-      error: error.message,
+      message: "AI error."
     });
   }
 };
-
-
-// ─────────────────────────────────────────────────────────────
-// FEATURE 6: Health TimeLine
-// ─────────────────────────────────────────────────────────────
 export const generateHealthTimeline = async (req, res) => {
   try {
     const { patientData, mode } = req.body;
@@ -117,18 +81,12 @@ export const generateHealthTimeline = async (req, res) => {
     );
 
     res.status(200).json(result);
-  } catch (error) {
+  } catch {
     res.status(500).json({
-    message: "AI error.",
-    error: error.message,
+    message: "AI error."
   });
   }
 };
-
-
-// ─────────────────────────────────────────────────────────────
-// FEATURE 7: Clinical Brief Generator
-// ─────────────────────────────────────────────────────────────
 export const generateClinicalBrief = async (req, res) => {
   try {
 
@@ -147,20 +105,14 @@ export const generateClinicalBrief = async (req, res) => {
 
     res.status(200).json(result);
 
-  } catch (error) {
+  } catch {
 
     res.status(500).json({
-      message: "Clinical brief generation failed.",
-      error: error.message,
+      message: "Clinical brief generation failed."
     });
 
   }
 };
-
-
-// ─────────────────────────────────────────────────────────────
-// FEATURE 8: SOAP Note Generator
-// ─────────────────────────────────────────────────────────────
 export const generateSOAPNote = async (req, res) => {
   try {
 
@@ -177,20 +129,14 @@ export const generateSOAPNote = async (req, res) => {
 
     res.status(200).json(result);
 
-  } catch (error) {
+  } catch {
 
     res.status(500).json({
-      message: "SOAP note generation failed.",
-      error: error.message,
+      message: "SOAP note generation failed."
     });
 
   }
 };
-
-
-// ─────────────────────────────────────────────────────────────
-// FEATURE 9: Pre-Appointment brief Generator
-// ─────────────────────────────────────────────────────────────
 export const generatePreAppointmentBrief = async (req, res) => {
   try {
 
@@ -207,20 +153,14 @@ export const generatePreAppointmentBrief = async (req, res) => {
 
     res.status(200).json(result);
 
-  } catch (error) {
+  } catch {
 
     res.status(500).json({
-      message: "Pre-appointment brief generation failed.",
-      error: error.message,
+      message: "Pre-appointment brief generation failed."
     });
 
   }
 };
-
-
-// ─────────────────────────────────────────────────────────────
-// FEATURE 10: Generate Diagnosis Assist
-// ─────────────────────────────────────────────────────────────
 export const generateDiagnosisAssist = async (req, res) => {
   try {
 
@@ -237,11 +177,10 @@ export const generateDiagnosisAssist = async (req, res) => {
 
     res.status(200).json(result);
 
-  } catch (error) {
+  } catch {
 
     res.status(500).json({
-      message: "Diagnosis assist generation failed.",
-      error: error.message,
+      message: "Diagnosis assist generation failed."
     });
 
   }

@@ -16,8 +16,8 @@ export const createSymptom = async (req, res) => {
     });
 
     res.status(201).json(newSymptom);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  } catch {
+    res.status(500).json({ message: "The request could not be completed. Please retry." });
   }
 };
 
@@ -26,8 +26,8 @@ export const getSymptomsByPatient = async (req, res) => {
   try {
     const symptoms = await Symptom.find({ patient: req.user.id }).sort({ createdAt: -1 });
     res.json(symptoms);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  } catch {
+    res.status(500).json({ message: "The request could not be completed. Please retry." });
   }
 };
 
@@ -49,8 +49,8 @@ export const getAllSymptoms = async (req, res) => {
       .sort({ createdAt: -1 });
 
     res.json(symptoms);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  } catch {
+    res.status(500).json({ message: "The request could not be completed. Please retry." });
   }
 };
 
@@ -85,8 +85,8 @@ export const updateSymptom = async (req, res) => {
     );
 
     res.json(updated);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  } catch {
+    res.status(500).json({ message: "The request could not be completed. Please retry." });
   }
 };
 
@@ -102,7 +102,7 @@ export const deleteSymptom = async (req, res) => {
     await symptom.deleteOne();
 
     res.json({ message: "Deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  } catch {
+    res.status(500).json({ message: "The request could not be completed. Please retry." });
   }
 };

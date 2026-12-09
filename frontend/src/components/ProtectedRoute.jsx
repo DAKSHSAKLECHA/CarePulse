@@ -2,8 +2,8 @@ import { Navigate } from "react-router-dom";
 
 // requiredRole: "patient" | "doctor" | null (just needs to be logged in)
 export default function ProtectedRoute({ children, requiredRole }) {
-  const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
+  const token = sessionStorage.getItem("token");
+  const role = sessionStorage.getItem("role");
 
   if (!token) {
     return <Navigate to="/login" replace />;

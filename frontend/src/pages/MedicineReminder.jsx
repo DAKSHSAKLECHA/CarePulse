@@ -1,11 +1,5 @@
-// src/pages/MedicineReminder.jsx
-// ─── Medicine Reminder System ─────────────────────────────────
-// Route: /medicine-reminder  (add to your router)
-// Uses: Web Notifications API (browser-native, no backend needed)
-//       LocalStorage for persistence
-// ─────────────────────────────────────────────────────────────
-
-import { useState, useEffect, useRef, useCallback } from "react";
+import { readJSON, medicineStorageKey, takenStorageKey } from "../utils/storage";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 import { Bell, BellOff, Plus, Trash2, Check, Clock, Pill, Edit3, X, Moon, Sun } from "lucide-react";
@@ -243,37 +237,27 @@ function AddEditModal({ initialData, onSave, onClose }) {
 }
 
 export default function MedicineReminder() {
-  const [medicines,     setMedicines]     = useState(() => JSON.parse(localStorage.getItem("cp_medicines") || "[]"));
+  const [medicines,     setMedicines]     = useState(() => readJSON(medicineStorageKey(), []));
   const [takenToday,    setTakenToday]    = useState(() => {
-    const saved = JSON.parse(localStorage.getItem("cp_taken_today") || "{}");
+    const saved = readJSON(takenStorageKey(), {});
     const today = new Date().toDateString();
-    return saved.date === today ? saved.items : [];
+    return saved.date === today && Array.isArray(saved.items) ? saved.items : [];
   });
-  const [notifEnabled,  setNotifEnabled]  = useState(Notification?.permission === "granted");
+  const [notifEnabled,  setNotifEnabled]  = useState(typeof Notification !== "undefined" && Notification.permission === "granted");
   const [showModal,     setShowModal]     = useState(false);
   const [editingMed,    setEditingMed]    = useState(null);
   const [currentTime,   setCurrentTime]   = useState(new Date());
-  const checkRef = useRef(null);
 
   // Persist medicines
-  useEffect(() => { localStorage.setItem("cp_medicines", JSON.stringify(medicines)); }, [medicines]);
+  useEffect(() => { localStorage.setItem(medicineStorageKey(), JSON.stringify(medicines)); }, [medicines]);
 
   // Persist taken today (reset daily)
   useEffect(() => {
-    localStorage.setItem("cp_taken_today", JSON.stringify({ date: new Date().toDateString(), items: takenToday }));
+    localStorage.setItem(takenStorageKey(), JSON.stringify({ date: new Date().toDateString(), items: takenToday }));
   }, [takenToday]);
 
-  // Live clock + check for due reminders every 30s
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentTime(new Date());
-      checkDueReminders();
-    }, 30000);
-    return () => clearInterval(interval);
-  }, [medicines, takenToday]);
-
   const checkDueReminders = useCallback(() => {
-    if (!notifEnabled || Notification.permission !== "granted") return;
+    if (!notifEnabled || typeof Notification === "undefined" || Notification.permission !== "granted") return;
     const now = new Date();
     const hm  = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
@@ -282,18 +266,28 @@ export default function MedicineReminder() {
         if (t === hm && !takenToday.includes(`${med.id}-${i}`)) {
           new Notification(`💊 Time for ${med.name}`, {
             body: `${med.dosage} — ${MEAL_OPTS.find(m => m.value === med.meal)?.label}`,
-            icon: "/favicon.ico",
           });
         }
       });
     });
   }, [medicines, takenToday, notifEnabled]);
 
+  // Live clock + check for due reminders every 30s
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(new Date());
+      checkDueReminders();
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [checkDueReminders]);
+
+
+
   const requestNotif = async () => {
     if (!("Notification" in window)) { toast.error("Your browser doesn't support notifications."); return; }
     const perm = await Notification.requestPermission();
     setNotifEnabled(perm === "granted");
-    if (perm === "granted") toast.success("Notifications enabled! You'll be reminded on time.");
+    if (perm === "granted") toast.success("Notifications enabled while this page stays open.");
     else toast.error("Permission denied. Enable in browser settings.");
   };
 
@@ -361,7 +355,7 @@ export default function MedicineReminder() {
                   <text x="36" y="36" textAnchor="middle" dy="0.35em" fontSize="14" fontWeight="800" fill="white" fontFamily={FF}>{adherence}%</text>
                 </svg>
               </div>
-              <p style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.65rem", margin: "4px 0 0", fontWeight: 600 }}>Today's Adherence</p>
+              <p style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.65rem", margin: "4px 0 0", fontWeight: 600 }}>Today&apos;s Adherence</p>
             </div>
           </div>
         </motion.div>
@@ -371,7 +365,7 @@ export default function MedicineReminder() {
           <div style={{ background: "#fffbeb", borderRadius: 14, padding: "12px 18px", border: "1px solid rgba(180,83,9,0.2)", marginBottom: 16, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <BellOff size={16} color="#b45309" />
-              <p style={{ fontSize: "0.82rem", color: "#b45309", margin: 0, fontWeight: 500 }}>Enable notifications to get reminded when it's time to take your medicine.</p>
+              <p style={{ fontSize: "0.82rem", color: "#b45309", margin: 0, fontWeight: 500 }}>Reminders work only while this page is open and your browser allows notifications. Do not rely on this demo for medication safety.</p>
             </div>
             <button onClick={requestNotif}
               style={{ padding: "7px 16px", borderRadius: 9, background: "#b45309", color: "white", fontWeight: 700, fontSize: "0.78rem", border: "none", cursor: "pointer", fontFamily: FF, display: "flex", alignItems: "center", gap: 5, whiteSpace: "nowrap" }}>

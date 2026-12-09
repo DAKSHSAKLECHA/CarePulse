@@ -6,7 +6,6 @@ const patientSchema = new mongoose.Schema({
   password: { type: String, required: true },
   age:      { type: Number, required: true },
 
-  // ✅ FIXED — matches Login.jsx values exactly (all lowercase)
   gender: {
     type: String,
     required: true,

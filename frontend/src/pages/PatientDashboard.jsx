@@ -1,3 +1,4 @@
+import { readJSON } from "../utils/storage";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
@@ -11,7 +12,7 @@ const resources = [
   { key: "documents", label: "Documents", url: "/api/storage", path: "/docUpload", icon: FileText, empty: "No documents uploaded yet" },
 ];
 const initialRecords = () => Object.fromEntries(resources.map(({ key }) => [key, { data: null, loading: true, error: "", auth: false }]));
-function storedUser() { try { return JSON.parse(localStorage.getItem("user")) || {}; } catch { return {}; } }
+function storedUser() { try { return readJSON("user", {}, sessionStorage); } catch { return {}; } }
 function errorMessage(error) {
   if (error.message === "Invalid records response") return "The site returned a page instead of records. Please retry after the deployment finishes.";
   const status = error.response?.status;
@@ -34,7 +35,7 @@ export default function PatientDashboard() {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
     setRecords(initialRecords());
     const save = (key, value) => { if (!controller.signal.aborted) setRecords(previous => ({ ...previous, [key]: value })); };
     const load = async ({ key, url }) => {

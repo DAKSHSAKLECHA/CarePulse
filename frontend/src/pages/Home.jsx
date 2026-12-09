@@ -8,8 +8,8 @@ const tools = [
   { title: "CareAI", description: "Ask about health terms and prepare questions for your doctor.", path: "/chatbot", icon: MessageSquare },
 ];
 export default function Home() {
-  const signedIn = Boolean(localStorage.getItem("token"));
-  const doctor = localStorage.getItem("role") === "doctor";
+  const signedIn = Boolean(sessionStorage.getItem("token"));
+  const doctor = sessionStorage.getItem("role") === "doctor";
   const dashboard = doctor ? "/doctor/dashboard" : "/dashboard";
   return <div className="cp-home">
     <section className="cp-container cp-hero">
