@@ -21,8 +21,8 @@ const __dirname = path.dirname(__filename);
 
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
 export function createApp() {
-  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
-    throw new Error("Set a JWT_SECRET of at least 32 random characters.");
+  if (!process.env.JWT_SECRET) {
+    throw new Error("Set JWT_SECRET before starting the server.");
   }
   const app = express();
   const proxyCount = Number(process.env.TRUST_PROXY_COUNT || 0);

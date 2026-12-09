@@ -19,7 +19,7 @@ In another terminal, run `cd frontend`, `npm ci`, then `npm run dev`. Open the V
 - Backend: install with `npm ci`, start with `npm start`, and configure the root environment values through the host's secret settings.
 - Frontend: `npm ci`, `npm run build`, publish `dist`. Check the backend rewrite in `frontend/vercel.json`.
 - Set `CORS_ORIGINS` to exact trusted frontend URLs. Set `TRUST_PROXY_COUNT` only after verifying the real hosting proxy chain. Configure TLS, persistent MongoDB storage, backups and provider permissions on the host.
-- `JWT_SECRET` must have at least 32 random characters. A signing-secret rotation invalidates old sessions, not account passwords. Never expose provider credentials in the frontend.
+- `JWT_SECRET` must be set to a non-empty value; there is no minimum length requirement. A signing-secret rotation invalidates old sessions, not account passwords. Never expose provider credentials in the frontend.
 - Credentials were found in the repository's historical `.env` commits. Rotate the MongoDB password and Cloudinary API secret at their providers, then update local and hosted settings. Local source cleanup does not revoke leaked credentials or rewrite shared Git history.
 
 ## Data and AI
